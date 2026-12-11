@@ -3,7 +3,9 @@
 Luzhanqi — Chinese army chess · 军棋 — on a 5×12 board, in the browser. Play Jade or
 Red against a built-in engine, or connect any OpenAI-compatible model and let it play.
 
-No build step, no framework, no backend. Serve the folder as static files and it runs.
+**Live:** https://jctansg.github.io/armychess-ai/
+
+No build step, no framework, no backend. Open `index.html` from a static server and it runs.
 
 ---
 
@@ -17,14 +19,16 @@ last two rows, bombs off the back row, and camps stay empty.
 **Two opponents.**
 
 - *Built-in engine* — scores moves with piece values, hidden-rank beliefs and a simple
-  position term. It needs no account, key or network.
-- *Your own model* — point it at any OpenAI-compatible `chat/completions` endpoint and
-  provide a model id. The key is stored in `localStorage` and sent only to the endpoint you
-  enter.
+  position term. It needs no account, no key and no network, and it is what you get out of
+  the box.
+- *Your own model* — point it at any OpenAI-compatible `chat/completions` endpoint (OpenAI,
+  OpenRouter, Groq, LM Studio, Ollama, vLLM…) and give it a model id. The key is stored in
+  your browser's `localStorage` and sent only to the endpoint you enter.
 
-**A model cannot cheat.** Every reply is parsed into a from-to pair, matched against the
-legal list for the current position, and re-matched immediately before it is played. An
-illegal or unreachable model falls back to the built-in engine.
+**A model cannot cheat.** Every reply is parsed into a from-to pair, matched against the legal
+move list for the current position, and re-matched immediately before it is played. An
+illegal or unreachable model falls back to the built-in engine, so a wrong, slow or
+unreachable model costs you a turn of engine play, never a corrupt board.
 
 **Built for playing.** A JungleChess-style start card over the board lets you pick Jade or
 Red before deployment. From there: tap-to-select legal moves, a battle log with the same
@@ -37,6 +41,9 @@ crown and crossed weapons, stars, eagle, oak leaf, bars, a sapper with a shovel,
 landmine and flag. No Chinese glyph appears on a tile; the board stays readable in every
 shipped language.
 
+**Private.** The page has no backend, no analytics and no accounts. Nothing leaves the browser
+except a request you configure yourself and the contact form you choose to send.
+
 ---
 
 ## Languages
@@ -48,12 +55,30 @@ Twelve, each as its own HTML file with its own `hreflang`, `og:locale` and JSON-
 `pt` Português · `ru` Русский · `ar` العربية · `ja` 日本語 · `ko` 한국어 · `vi` Tiếng Việt
 
 Arabic ships as `ar.html` with `dir="rtl"`. The surrounding chrome mirrors; the board does
-not — a 5×12 grid with lettered files has to keep its orientation.
+not — a 5×12 grid with lettered files has to keep its orientation to stay readable.
 
-Each page is a standalone static file. Its `<head>` copy is written into the file, while
-visible strings come from `i18n.js` at runtime. To add a language, add an entry to `LANGS`
-and `META` and a dictionary to `STR` in `i18n.js`, then copy an existing page and update
-its `<html lang>`, `dir` and head metadata.
+Each page is a standalone static file: its `<head>` copy and language metadata are written
+into that file, and its visible strings come from `i18n.js` at runtime. To add a language, add
+an entry to `LANGS` and `META` and a dictionary to `STR` in `i18n.js`, then copy an existing
+page and update its `<html lang>`, `title` and head metadata.
+
+---
+
+## Play
+
+Pick **Jade** to move first or **Red** to move second on the start card over the board.
+Drag pieces around the deployment zone to set up — the flag must sit in a headquarters,
+mines in the last two rows, bombs off the back row, and camps stay empty — then press
+**Start battle**. Tap one of your pieces to see its legal moves, then tap a highlighted
+square to move or attack. **Shuffle** rearranges your setup before the battle; **New game**
+returns to the start card.
+
+| Action | Where |
+| --- | --- |
+| How to play, and the rank legend | `?` in the header |
+| Connect an AI model | **Connect your AI**, or **AI settings** in the Opponent card |
+| Change language | The selector in the header |
+| End the battle early | **New game** in the side panel |
 
 ---
 
@@ -79,16 +104,17 @@ armychess-ai/
 ├── zh.html … vn.html     the other eleven languages
 ├── app.js                rules, engine, piece art, AI turn, rendering, wiring (ES module)
 ├── i18n.js               LANGS, META and the twelve string dictionaries
-├── style.css             all styling, including RTL overrides
+├── style.css             all styling, including the RTL overrides
 ├── icon.svg              manifest icon
 ├── manifest.webmanifest  install metadata
 ├── sw.js                 offline app-shell cache
 └── og-image.png          social preview
 ```
 
-There is no build step and no tooling directory — deploy the folder as-is. All twelve pages
-share one stylesheet and the same two ES modules; a logic or translation change is a
-single-file edit that takes effect on every language.
+There is no build step and no tooling directory — deploy the folder as-is. The twelve pages
+share one stylesheet, one stylesheet's worth of markup, and the same two ES modules;
+changing game logic or a translation is a single-file edit that takes effect on every
+language.
 
 `app.js` is organised in the order a move takes through the program: board geometry and
 rules, piece art, configuration, state, rendering, play, AI, then page chrome and wiring.
@@ -102,3 +128,7 @@ AI validation steps have inline explanations where the logic is not self-evident
 Piece insignia are original inline SVGs. The visual language follows conventional military
 rank badges — laurel, stars, crown, eagle, oak leaf and bar — so the tiles read without
 translated text.
+
+## License
+
+MIT
