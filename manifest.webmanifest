@@ -1,0 +1,13 @@
+{
+  "name": "ArmyChess AI — play Luzhanqi",
+  "short_name": "ArmyChess AI",
+  "description": "Luzhanqi on a 5x12 board against a built-in engine or your own OpenAI-compatible model.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3efe1",
+  "theme_color": "#f3efe1",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
