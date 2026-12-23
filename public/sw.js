@@ -5,7 +5,7 @@
  * offline. Model calls are deliberately left alone: they carry the user's own
  * key and go straight to the endpoint configured in AI settings.
  */
-const CACHE = 'armychess-ai-v1';
+const CACHE = 'armychess-ai-v2';
 
 /** CDN hosts whose files are versioned and safe to cache aggressively. */
 const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

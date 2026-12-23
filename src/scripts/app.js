@@ -9,7 +9,7 @@
  *
  * @module app
  */
-import { t, applyStaticI18n } from './i18n.js';
+import { t } from '../lib/i18n.js';
 
 /* ============================================================ *
  * RULES
@@ -1414,15 +1414,9 @@ async function sharePage() {
 
 /** Mark the current page in the header language menu. @returns {void} */
 function markLang() {
-  const cur = location.pathname.split('/').pop() || 'index.html';
-  const full = $('#langFull'), code = $('#langCode');
+  const curLang = document.documentElement.dataset.lang || 'en';
   $$('#langMenu li').forEach(function (li) {
-    const on = li.dataset.value === cur;
-    li.setAttribute('aria-selected', on ? 'true' : 'false');
-    if (on && full && code) {
-      full.textContent = li.dataset.full || '';
-      code.textContent = li.dataset.code || '';
-    }
+    li.setAttribute('aria-selected', li.dataset.lang === curLang ? 'true' : 'false');
   });
 }
 
@@ -1597,8 +1591,7 @@ function wire(){
   wireLang();
 }
 
-/* Boot: translate static markup first, then build the dynamic parts. */
-applyStaticI18n();
+/* Boot: build the dynamic parts. Static copy is translated at build time. */
 loadCfg();
 buildArt();
 buildHits();

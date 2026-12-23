@@ -46,21 +46,29 @@ except a request you configure yourself and the contact form you choose to send.
 
 ---
 
+## Requirements
+- Node.js `>=22.23.4`
+- npm
+
+## Commands
+Run these from the project root:
+
+```sh
+npm install
+npm run dev       # local dev server at localhost:4321/armychess-ai/
+npm run build     # production build into dist/
+npm run preview   # preview dist/ locally
+npm run astro ... # run Astro CLI commands
+```
+
+The deployable site is the `dist/` directory. It is deployed at `https://jctansg.github.io/armychess-ai/`, so `astro.config.mjs` sets `site` and `base`.
+
 ## Languages
+Twelve, each with its own route, `hreflang`, `og:locale` and JSON-LD `inLanguage`, plus a selector in the header. English lives at `/`; the other eleven languages get their own routes (`/zh/`, `/hi/`, `/es/`, `/fr/`, `/id/`, `/pt/`, `/ru/`, `/ar/`, `/ja/`, `/ko/`, `/vi/`). `vn` is the internal code; it maps to the ISO `vi` prefix.
 
-Twelve, each as its own HTML file with its own `hreflang`, `og:locale` and JSON-LD
-`inLanguage`, plus a selector in the header:
+Arabic renders as `dir="rtl"`. The surrounding chrome mirrors; the board does not — a 5×12 grid with lettered files has to keep its orientation to stay readable.
 
-`en` English · `zh` 中文 · `hi` हिन्दी · `es` Español · `fr` Français · `id` Bahasa Indonesia ·
-`pt` Português · `ru` Русский · `ar` العربية · `ja` 日本語 · `ko` 한국어 · `vi` Tiếng Việt
-
-Arabic ships as `ar.html` with `dir="rtl"`. The surrounding chrome mirrors; the board does
-not — a 5×12 grid with lettered files has to keep its orientation to stay readable.
-
-Each page is a standalone static file: its `<head>` copy and language metadata are written
-into that file, and its visible strings come from `i18n.js` at runtime. To add a language, add
-an entry to `LANGS` and `META` and a dictionary to `STR` in `i18n.js`, then copy an existing
-page and update its `<html lang>`, `title` and head metadata.
+Page copy is translated at build time from the dictionaries in `src/lib/i18n.js`; runtime strings go through `t()`. To add a language, add an entry to `LANGS` in `src/lib/locales.js`, a dictionary to `STR` and head copy to `META` in `src/lib/i18n.js`, and a menu item in `src/pageComponents/ArmyChess.astro`.
 
 ---
 
@@ -96,23 +104,24 @@ delivery works on the deployed site; local previews show the endpoint error by d
 
 ---
 
-## Structure
-
+## Project structure
+```text
+src/
+├── pageComponents/   Page body (ArmyChess.astro)
+├── layouts/          Base HTML document and head metadata
+├── lib/              i18n dictionaries + META copy, locale helpers, SEO, sitemap
+├── pages/            Routes (/ and /[locale]/), 404 and sitemap.xml endpoint
+├── scripts/          Rules, engine, piece art, AI turn, rendering, wiring (app.js)
+├── styles/           Global CSS, including the RTL overrides
+├── content.js        Site identity and canonical URL
+public/
+├── icon.svg
+├── og-image.png
+├── manifest.webmanifest
+└── sw.js             Service worker (PWA offline cache)
 ```
-armychess-ai/
-├── index.html            English page
-├── zh.html … vn.html     the other eleven languages
-├── app.js                rules, engine, piece art, AI turn, rendering, wiring (ES module)
-├── i18n.js               LANGS, META and the twelve string dictionaries
-├── style.css             all styling, including the RTL overrides
-├── icon.svg              manifest icon
-├── manifest.webmanifest  install metadata
-├── sw.js                 offline app-shell cache
-└── og-image.png          social preview
-```
 
-There is no build step and no tooling directory — deploy the folder as-is. The twelve pages
-share one stylesheet, one stylesheet's worth of markup, and the same two ES modules;
+All twelve routes share one page component, one stylesheet and the same two ES modules;
 changing game logic or a translation is a single-file edit that takes effect on every
 language.
 
@@ -120,6 +129,20 @@ language.
 rules, piece art, configuration, state, rendering, play, AI, then page chrome and wiring.
 Key functions carry JSDoc type annotations, and the board topology, hidden-rank beliefs and
 AI validation steps have inline explanations where the logic is not self-evident.
+
+---
+
+## Updating content
+- Site identity and canonical URL: `SITE` in `src/content.js`
+- Languages and URL prefixes: `src/lib/locales.js`
+- Translations: `STR` in `src/lib/i18n.js`; head copy: `META` in the same file
+- Page copy and markup: `src/pageComponents/ArmyChess.astro`
+- Game logic, engine and prompts: `src/scripts/app.js`
+
+## Deployment
+1. Run `npm run build`.
+2. Upload the contents of `dist/` to the static host.
+3. Confirm `SITE.url` in `src/content.js` and `base` in `astro.config.mjs` match the final public URL.
 
 ---
 
